@@ -2,7 +2,6 @@ package com.vladislav.mapper;
 
 import com.vladislav.dto.request.CreateLinkRequest;
 import com.vladislav.dto.response.LinkInfoResponse;
-import com.vladislav.dto.response.LinkStatsResponse;
 import com.vladislav.entity.Link;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -22,5 +21,4 @@ public interface LinkMapper {
     @Mapping(target = "createdAt", source = "createdAt")
     LinkInfoResponse fromEntityToInfoDto(Link link);
 
-    LinkStatsResponse fromEntityToStatsDto(Link link);
 }

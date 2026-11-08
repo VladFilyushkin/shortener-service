@@ -3,7 +3,6 @@ package com.vladislav.service.impl;
 import com.vladislav.dto.request.CreateLinkRequest;
 import com.vladislav.dto.response.LinkInfoResponse;
 import com.vladislav.dto.response.LinkResponse;
-import com.vladislav.dto.response.LinkStatsResponse;
 import com.vladislav.entity.Link;
 import com.vladislav.exception.LinkExpiredException;
 import com.vladislav.exception.LinkNotFoundException;
@@ -53,20 +52,13 @@ public class LinkServiceImpl implements LinkService {
         if (link.getExpiresAt() != null && link.getExpiresAt().isBefore(LocalDateTime.now())) {
             throw new LinkExpiredException("Link is already expired");
         }
-        if (linkRepository.incrementClicks(shortCode) == 0) {
-            throw new LinkNotFoundException("Link with shortcode: " + shortCode + " is not found");
-        }
+
         return link.getOriginalUrl();
     }
 
     @Override
     public LinkInfoResponse getLink(String shortCode) {
         return linkLookupService.find(shortCode);
-    }
-
-    @Override
-    public LinkStatsResponse getStats(String shortCode) {
-        return linkMapper.fromEntityToStatsDto(findOrThrow(shortCode));
     }
 
     @Override

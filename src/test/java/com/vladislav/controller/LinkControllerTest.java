@@ -2,7 +2,6 @@ package com.vladislav.controller;
 
 import com.vladislav.dto.response.LinkInfoResponse;
 import com.vladislav.dto.response.LinkResponse;
-import com.vladislav.dto.response.LinkStatsResponse;
 import com.vladislav.entity.Link;
 import com.vladislav.mapper.LinkMapper;
 import com.vladislav.repository.LinkRepository;
@@ -64,7 +63,6 @@ public class LinkControllerTest extends AbstractIntegrationControllerTest {
         var saved = linkRepository.findByShortCode(response.getShortCode());
         assertThat(saved).isPresent();
         assertEquals(request.getOriginalUrl(), saved.get().getOriginalUrl());
-        assertEquals(0L, saved.get().getClicks());
         assertThat(saved.get().getCreatedAt()).isNotNull();
     }
 
@@ -109,38 +107,6 @@ public class LinkControllerTest extends AbstractIntegrationControllerTest {
         var message = given()
                 .when()
                 .get("/api/links/{shortCode}", UNKNOWN_SHORT_CODE)
-                .then()
-                .assertThat()
-                .statusCode(404)
-                .extract()
-                .asString();
-
-        assertEquals(String.format(NOT_FOUND_MESSAGE, UNKNOWN_SHORT_CODE), message);
-    }
-
-    @Test
-    void shouldReturnStatsSuccessfully() {
-        var saved = saveLink();
-        saved.setClicks(5L);
-        linkRepository.save(saved);
-
-        var response = given()
-                .when()
-                .get("/api/links/{shortCode}/stats", saved.getShortCode())
-                .then()
-                .assertThat()
-                .statusCode(200)
-                .extract()
-                .as(LinkStatsResponse.class);
-
-        assertEquals(5L, response.getClicks());
-    }
-
-    @Test
-    void shouldReturnNotFoundWhenStatsLinkDoesNotExist() {
-        var message = given()
-                .when()
-                .get("/api/links/{shortCode}/stats", UNKNOWN_SHORT_CODE)
                 .then()
                 .assertThat()
                 .statusCode(404)

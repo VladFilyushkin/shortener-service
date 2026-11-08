@@ -3,7 +3,6 @@ package com.vladislav.controller;
 import com.vladislav.dto.request.CreateLinkRequest;
 import com.vladislav.dto.response.LinkInfoResponse;
 import com.vladislav.dto.response.LinkResponse;
-import com.vladislav.dto.response.LinkStatsResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -33,14 +32,6 @@ public interface LinkController {
     })
     @GetMapping("/{shortCode}")
     ResponseEntity<LinkInfoResponse> getLink(@PathVariable String shortCode);
-
-    @Operation(summary = "Get click statistics")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Statistics returned"),
-            @ApiResponse(responseCode = "404", description = "Link not found")
-    })
-    @GetMapping("/{shortCode}/stats")
-    ResponseEntity<LinkStatsResponse> getStats(@PathVariable String shortCode);
 
     @Operation(summary = "Delete a link")
     @ApiResponses({

@@ -57,23 +57,6 @@ public class RedirectControllerTest extends AbstractIntegrationControllerTest {
     }
 
     @Test
-    void shouldIncreaseClicksAfterRedirect() {
-        var saved = saveLink();
-
-        for (int i = 0; i < 3; i++) {
-            given()
-                    .redirects().follow(false)
-                    .when()
-                    .get("/{shortCode}", saved.getShortCode())
-                    .then()
-                    .statusCode(302);
-        }
-
-        var updated = linkRepository.findByShortCode(saved.getShortCode()).orElseThrow();
-        assertEquals(3L, updated.getClicks());
-    }
-
-    @Test
     void shouldReturnNotFoundWhenShortCodeDoesNotExist() {
         given()
                 .redirects().follow(false)
@@ -97,6 +80,5 @@ public class RedirectControllerTest extends AbstractIntegrationControllerTest {
                 .statusCode(410);
 
         var notChanged = linkRepository.findByShortCode(saved.getShortCode()).orElseThrow();
-        assertThat(notChanged.getClicks()).isZero();
     }
 }

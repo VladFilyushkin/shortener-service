@@ -81,16 +81,14 @@ class LinkServiceTest {
     }
 
     @Test
-    void shouldRedirectAndIncreaseClicks() {
+    void shouldRedirectToOriginalUrl() {
         var info = getLinkInfoResponseForUnit();
 
         when(linkLookupService.find(SHORT_CODE)).thenReturn(info);
-        when(linkRepository.incrementClicks(SHORT_CODE)).thenReturn(1);
 
         var result = linkService.redirect(SHORT_CODE);
 
         assertEquals(info.getOriginalUrl(), result);
-        verify(linkRepository).incrementClicks(SHORT_CODE);
     }
 
     @Test
@@ -98,7 +96,6 @@ class LinkServiceTest {
         var info = getLinkInfoResponseWithExpirationForUnit(LocalDateTime.now().plusDays(1));
 
         when(linkLookupService.find(SHORT_CODE)).thenReturn(info);
-        when(linkRepository.incrementClicks(SHORT_CODE)).thenReturn(1);
 
         assertEquals(info.getOriginalUrl(), linkService.redirect(SHORT_CODE));
     }
@@ -108,7 +105,6 @@ class LinkServiceTest {
         when(linkLookupService.find(SHORT_CODE)).thenThrow(new LinkNotFoundException("not found"));
 
         assertThrows(LinkNotFoundException.class, () -> linkService.redirect(SHORT_CODE));
-        verify(linkRepository, never()).incrementClicks(anyString());
     }
 
     @Test
@@ -118,17 +114,6 @@ class LinkServiceTest {
         when(linkLookupService.find(SHORT_CODE)).thenReturn(info);
 
         assertThrows(LinkExpiredException.class, () -> linkService.redirect(SHORT_CODE));
-        verify(linkRepository, never()).incrementClicks(anyString());
-    }
-
-    @Test
-    void shouldThrowNotFoundWhenLinkIsCachedButAlreadyDeletedFromDb() {
-        var info = getLinkInfoResponseForUnit();
-
-        when(linkLookupService.find(SHORT_CODE)).thenReturn(info);
-        when(linkRepository.incrementClicks(SHORT_CODE)).thenReturn(0);
-
-        assertThrows(LinkNotFoundException.class, () -> linkService.redirect(SHORT_CODE));
     }
 
     @Test
@@ -148,17 +133,6 @@ class LinkServiceTest {
         when(linkLookupService.find(SHORT_CODE)).thenThrow(new LinkNotFoundException("not found"));
 
         assertThrows(LinkNotFoundException.class, () -> linkService.getLink(SHORT_CODE));
-    }
-
-    @Test
-    void shouldReturnStats() {
-        var link = getLinkForUnit();
-        var statsResponse = getLinkStatsResponseForUnit();
-
-        when(linkRepository.findByShortCode(SHORT_CODE)).thenReturn(Optional.of(link));
-        when(linkMapper.fromEntityToStatsDto(link)).thenReturn(statsResponse);
-
-        assertEquals(statsResponse.getClicks(), linkService.getStats(SHORT_CODE).getClicks());
     }
 
     @Test

@@ -4,7 +4,6 @@ import com.vladislav.controller.LinkController;
 import com.vladislav.dto.request.CreateLinkRequest;
 import com.vladislav.dto.response.LinkInfoResponse;
 import com.vladislav.dto.response.LinkResponse;
-import com.vladislav.dto.response.LinkStatsResponse;
 import com.vladislav.exception.TooManyRequestsException;
 import com.vladislav.service.LinkService;
 import com.vladislav.service.RateLimitService;
@@ -32,11 +31,6 @@ public class LinkControllerImpl implements LinkController {
     @Override
     public ResponseEntity<LinkInfoResponse> getLink(String shortCode) {
         return ResponseEntity.status(HttpStatus.OK).body(linkService.getLink(shortCode));
-    }
-
-    @Override
-    public ResponseEntity<LinkStatsResponse> getStats(String shortCode) {
-        return ResponseEntity.ok().body(linkService.getStats(shortCode));
     }
 
     @Override

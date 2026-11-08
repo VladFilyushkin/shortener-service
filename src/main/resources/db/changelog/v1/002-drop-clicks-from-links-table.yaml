@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-drop-clicks-from-links-table
+      author: vladfilyushkin
+      changes:
+        - dropColumn:
+            tableName: links
+            columnName: clicks

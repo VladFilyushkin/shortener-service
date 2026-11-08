@@ -27,10 +27,6 @@ public class Link {
     @Column(name = "original_url", nullable = false, columnDefinition = "TEXT")
     private String originalUrl;
 
-    @Builder.Default
-    @Column(name = "clicks", nullable = false)
-    private Long clicks = 0L;
-
     @Column(name = "created_at", nullable = false)
     @CreatedDate
     private LocalDateTime createdAt;

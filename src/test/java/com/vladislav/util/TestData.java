@@ -2,7 +2,6 @@ package com.vladislav.util;
 
 import com.vladislav.dto.request.CreateLinkRequest;
 import com.vladislav.dto.response.LinkInfoResponse;
-import com.vladislav.dto.response.LinkStatsResponse;
 import com.vladislav.entity.Link;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -56,12 +55,6 @@ public class TestData {
                 .shortCode("abc12345")
                 .originalUrl("https://example.com/page")
                 .expiresAt(expiresAt)
-                .build();
-    }
-
-    public static LinkStatsResponse getLinkStatsResponseForUnit() {
-        return LinkStatsResponse.builder()
-                .clicks(5L)
                 .build();
     }
 }
