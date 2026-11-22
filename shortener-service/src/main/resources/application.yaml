@@ -1,5 +1,7 @@
 app:
   url: ${APP_URL:http://localhost:8081}
+analytics:
+  url: ${ANALYTICS_URL:http://localhost:8082}
 spring:
   jpa:
     hibernate:
@@ -13,6 +15,16 @@ spring:
       port: ${REDIS_PORT:6379}
       timeout: ${REDIS_TIMEOUT:500ms}
       connect-timeout: ${REDIS_CONNECTION_TIMEOUT:500ms}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 2000
+        spring.json.add.type.headers: false
   application:
     name: shortener-service
   datasource:
@@ -21,4 +33,5 @@ spring:
     password: ${DB_PASSWORD:secret}
   liquibase:
     change-log: classpath:/db/changelog/db.changelog-master.yaml
+
 

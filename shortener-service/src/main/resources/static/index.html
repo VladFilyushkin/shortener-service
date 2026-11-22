@@ -58,6 +58,7 @@
     <div>Created: <span id="created"></span></div>
     <div>Expires: <span id="expiresAt"></span></div>
     <div>Clicks: <span id="clicks">0</span></div>
+    <div>Last click: <span id="lastClick">-</span></div>
     <button id="refresh">Refresh clicks</button>
     <button id="delete">Delete link</button>
 </div>
@@ -78,6 +79,7 @@
     const createdEl = document.getElementById('created');
     const expiresAtEl = document.getElementById('expiresAt');
     const clicksEl = document.getElementById('clicks');
+    const lastClickEl = document.getElementById('lastClick');
 
     function showError(message) {
         errorEl.textContent = message;
@@ -109,13 +111,16 @@
     }
 
     async function loadClicks() {
-        const response = await fetch(API + '/api/links/' + currentCode + '/stats');
+        const response = await fetch(API + '/api/links/' + currentCode + '/analytics');
         if (!response.ok) {
             showError(await readError(response));
             return;
         }
         const data = await response.json();
-        clicksEl.textContent = data.clicks;
+        clicksEl.textContent = data.totalClicks;
+        lastClickEl.textContent = data.lastClickedAt
+            ? new Date(data.lastClickedAt).toLocaleString()
+            : '-';
     }
 
     document.getElementById('create').addEventListener('click', async () => {

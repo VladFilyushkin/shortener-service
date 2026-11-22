@@ -16,8 +16,8 @@ public class RedirectControllerImpl implements RedirectController {
     private final LinkService linkService;
 
     @Override
-    public ResponseEntity<Void> redirect(String shortCode) {
-        String path = linkService.redirect(shortCode);
+    public ResponseEntity<Void> redirect(String shortCode, String userAgent) {
+        String path = linkService.redirect(shortCode, userAgent);
         return ResponseEntity
                 .status(HttpStatus.FOUND)
                 .location(URI.create(path))

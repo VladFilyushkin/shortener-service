@@ -18,6 +18,7 @@ import java.time.Duration;
 @Configuration
 public class CacheConfig implements CachingConfigurer {
 
+    @Override
     public CacheErrorHandler errorHandler() {
         return new CacheErrorHandler() {
             @Override

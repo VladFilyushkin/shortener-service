@@ -1,5 +1,6 @@
 package com.vladislav.controller;
 
+import com.vladislav.producer.LinkClickProducer;
 import com.vladislav.service.RateLimitService;
 import io.restassured.RestAssured;
 import io.zonky.test.db.AutoConfigureEmbeddedDatabase;
@@ -26,4 +27,8 @@ public class AbstractIntegrationControllerTest {
 
     @MockitoBean
     protected RateLimitService rateLimitService;
+
+    @MockitoBean
+    protected LinkClickProducer linkClickProducer;
 }
+

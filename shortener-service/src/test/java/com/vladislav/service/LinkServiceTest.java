@@ -1,23 +1,30 @@
 package com.vladislav.service;
 
+import com.vladislav.client.AnalyticsClient;
+import com.vladislav.dto.response.ClickStatsResponse;
+import com.vladislav.dto.event.LinkClickedEvent;
 import com.vladislav.exception.LinkExpiredException;
 import com.vladislav.exception.LinkNotFoundException;
 import com.vladislav.mapper.LinkMapper;
+import com.vladislav.producer.LinkClickProducer;
 import com.vladislav.repository.LinkRepository;
 import com.vladislav.service.impl.LinkServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static com.vladislav.util.TestData.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -25,6 +32,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,6 +40,7 @@ class LinkServiceTest {
 
     private static final String BASE_URL = "http://localhost:8080";
     private static final String SHORT_CODE = "abc12345";
+    private static final String USER_AGENT = "test-agent";
 
     @Mock
     private LinkRepository linkRepository;
@@ -41,6 +50,12 @@ class LinkServiceTest {
 
     @Mock
     private LinkLookupService linkLookupService;
+
+    @Mock
+    private LinkClickProducer linkClickProducer;
+
+    @Mock
+    private AnalyticsClient analyticsClient;
 
     @InjectMocks
     private LinkServiceImpl linkService;
@@ -86,7 +101,7 @@ class LinkServiceTest {
 
         when(linkLookupService.find(SHORT_CODE)).thenReturn(info);
 
-        var result = linkService.redirect(SHORT_CODE);
+        var result = linkService.redirect(SHORT_CODE, USER_AGENT);
 
         assertEquals(info.getOriginalUrl(), result);
     }
@@ -97,14 +112,32 @@ class LinkServiceTest {
 
         when(linkLookupService.find(SHORT_CODE)).thenReturn(info);
 
-        assertEquals(info.getOriginalUrl(), linkService.redirect(SHORT_CODE));
+        assertEquals(info.getOriginalUrl(), linkService.redirect(SHORT_CODE, USER_AGENT));
+    }
+
+    @Test
+    void shouldPublishClickEventOnRedirect() {
+        var info = getLinkInfoResponseForUnit();
+        when(linkLookupService.find(SHORT_CODE)).thenReturn(info);
+
+        linkService.redirect(SHORT_CODE, USER_AGENT);
+
+        var captor = ArgumentCaptor.forClass(LinkClickedEvent.class);
+        verify(linkClickProducer).send(captor.capture());
+        var event = captor.getValue();
+        assertEquals(SHORT_CODE, event.shortCode());
+        assertEquals(info.getOriginalUrl(), event.originalUrl());
+        assertEquals(USER_AGENT, event.userAgent());
+        assertNotNull(event.clickedAt());
+        assertNotNull(event.correlationId());
     }
 
     @Test
     void shouldThrowExceptionWhenRedirectLinkIsNotFound() {
         when(linkLookupService.find(SHORT_CODE)).thenThrow(new LinkNotFoundException("not found"));
 
-        assertThrows(LinkNotFoundException.class, () -> linkService.redirect(SHORT_CODE));
+        assertThrows(LinkNotFoundException.class, () -> linkService.redirect(SHORT_CODE, USER_AGENT));
+        verifyNoInteractions(linkClickProducer);
     }
 
     @Test
@@ -113,7 +146,8 @@ class LinkServiceTest {
 
         when(linkLookupService.find(SHORT_CODE)).thenReturn(info);
 
-        assertThrows(LinkExpiredException.class, () -> linkService.redirect(SHORT_CODE));
+        assertThrows(LinkExpiredException.class, () -> linkService.redirect(SHORT_CODE, USER_AGENT));
+        verifyNoInteractions(linkClickProducer);
     }
 
     @Test
@@ -133,6 +167,23 @@ class LinkServiceTest {
         when(linkLookupService.find(SHORT_CODE)).thenThrow(new LinkNotFoundException("not found"));
 
         assertThrows(LinkNotFoundException.class, () -> linkService.getLink(SHORT_CODE));
+    }
+
+    @Test
+    void shouldReturnAnalyticsFromClient() {
+        var stats = new ClickStatsResponse(SHORT_CODE, 5, Instant.now());
+        when(linkLookupService.find(SHORT_CODE)).thenReturn(getLinkInfoResponseForUnit());
+        when(analyticsClient.getStats(SHORT_CODE)).thenReturn(stats);
+
+        assertEquals(stats, linkService.getAnalytics(SHORT_CODE));
+    }
+
+    @Test
+    void shouldNotCallAnalyticsWhenLinkIsNotFound() {
+        when(linkLookupService.find(SHORT_CODE)).thenThrow(new LinkNotFoundException("not found"));
+
+        assertThrows(LinkNotFoundException.class, () -> linkService.getAnalytics(SHORT_CODE));
+        verifyNoInteractions(analyticsClient);
     }
 
     @Test

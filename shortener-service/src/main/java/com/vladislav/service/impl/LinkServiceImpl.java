@@ -1,12 +1,16 @@
 package com.vladislav.service.impl;
 
+import com.vladislav.client.AnalyticsClient;
 import com.vladislav.dto.request.CreateLinkRequest;
+import com.vladislav.dto.response.ClickStatsResponse;
 import com.vladislav.dto.response.LinkInfoResponse;
 import com.vladislav.dto.response.LinkResponse;
 import com.vladislav.entity.Link;
+import com.vladislav.dto.event.LinkClickedEvent;
 import com.vladislav.exception.LinkExpiredException;
 import com.vladislav.exception.LinkNotFoundException;
 import com.vladislav.mapper.LinkMapper;
+import com.vladislav.producer.LinkClickProducer;
 import com.vladislav.repository.LinkRepository;
 import com.vladislav.service.LinkLookupService;
 import com.vladislav.service.LinkService;
@@ -14,8 +18,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -26,6 +30,8 @@ public class LinkServiceImpl implements LinkService {
     private final LinkRepository linkRepository;
     private final LinkMapper linkMapper;
     private final LinkLookupService linkLookupService;
+    private final LinkClickProducer linkClickProducer;
+    private final AnalyticsClient analyticsClient;
     @Value("${app.url}")
     private String baseUrl;
 
@@ -46,12 +52,20 @@ public class LinkServiceImpl implements LinkService {
     }
 
     @Override
-    @Transactional
-    public String redirect(String shortCode) {
+    public String redirect(String shortCode, String userAgent) {
         LinkInfoResponse link = linkLookupService.find(shortCode);
         if (link.getExpiresAt() != null && link.getExpiresAt().isBefore(LocalDateTime.now())) {
             throw new LinkExpiredException("Link is already expired");
         }
+
+
+        linkClickProducer.send(new LinkClickedEvent(
+                shortCode,
+                link.getOriginalUrl(),
+                Instant.now(),
+                userAgent,
+                UUID.randomUUID().toString()
+        ));
 
         return link.getOriginalUrl();
     }
@@ -65,6 +79,12 @@ public class LinkServiceImpl implements LinkService {
     @CacheEvict(cacheNames = "link", key = "#shortCode")
     public void deleteLink(String shortCode) {
         linkRepository.delete(findOrThrow(shortCode));
+    }
+
+    @Override
+    public ClickStatsResponse getAnalytics(String shortCode) {
+        linkLookupService.find(shortCode);
+        return analyticsClient.getStats(shortCode);
     }
 
     private String generateShortCode() {
