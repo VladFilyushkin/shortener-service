@@ -15,6 +15,8 @@ import com.vladislav.repository.LinkRepository;
 import com.vladislav.service.LinkLookupService;
 import com.vladislav.service.LinkService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class LinkServiceImpl implements LinkService {
@@ -58,12 +61,14 @@ public class LinkServiceImpl implements LinkService {
             throw new LinkExpiredException("Link is already expired");
         }
 
+        log.info("Redirect for shortcode={}", shortCode);
 
         linkClickProducer.send(new LinkClickedEvent(
                 shortCode,
                 link.getOriginalUrl(),
                 Instant.now(),
                 userAgent,
+                MDC.get("correlationId"),
                 UUID.randomUUID().toString()
         ));
 

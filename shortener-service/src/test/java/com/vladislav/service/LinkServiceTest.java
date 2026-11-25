@@ -16,16 +16,16 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.slf4j.MDC;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.vladislav.util.TestData.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -120,16 +120,27 @@ class LinkServiceTest {
         var info = getLinkInfoResponseForUnit();
         when(linkLookupService.find(SHORT_CODE)).thenReturn(info);
 
-        linkService.redirect(SHORT_CODE, USER_AGENT);
+        try {
+            MDC.put("correlationId", "request-1");
 
-        var captor = ArgumentCaptor.forClass(LinkClickedEvent.class);
-        verify(linkClickProducer).send(captor.capture());
-        var event = captor.getValue();
-        assertEquals(SHORT_CODE, event.shortCode());
-        assertEquals(info.getOriginalUrl(), event.originalUrl());
-        assertEquals(USER_AGENT, event.userAgent());
-        assertNotNull(event.clickedAt());
-        assertNotNull(event.correlationId());
+            linkService.redirect(SHORT_CODE, USER_AGENT);
+
+            var captor = ArgumentCaptor.forClass(LinkClickedEvent.class);
+            verify(linkClickProducer).send(captor.capture());
+
+            var event = captor.getValue();
+
+            assertEquals(SHORT_CODE, event.shortCode());
+            assertEquals(info.getOriginalUrl(), event.originalUrl());
+            assertEquals(USER_AGENT, event.userAgent());
+            assertEquals("request-1", event.correlationId());
+            assertNotNull(event.clickedAt());
+            assertNotNull(event.eventId());
+
+            assertDoesNotThrow(() -> UUID.fromString(event.eventId()));
+        } finally {
+            MDC.clear();
+        }
     }
 
     @Test
@@ -203,5 +214,34 @@ class LinkServiceTest {
 
         assertThrows(LinkNotFoundException.class, () -> linkService.deleteLink(SHORT_CODE));
         verify(linkRepository, never()).delete(any());
+    }
+
+    @Test
+    void shouldGenerateDifferentEventIdsForSameCorrelationId() {
+        when(linkLookupService.find(SHORT_CODE))
+                .thenReturn(getLinkInfoResponseForUnit());
+
+        try {
+            MDC.put("correlationId", "request-1");
+
+            linkService.redirect(SHORT_CODE, USER_AGENT);
+            linkService.redirect(SHORT_CODE, USER_AGENT);
+
+            var captor = ArgumentCaptor.forClass(LinkClickedEvent.class);
+            verify(linkClickProducer, times(2)).send(captor.capture());
+
+            var events = captor.getAllValues();
+            var first = events.get(0);
+            var second = events.get(1);
+
+            assertEquals("request-1", first.correlationId());
+            assertEquals("request-1", second.correlationId());
+
+            assertNotNull(first.eventId());
+            assertNotNull(second.eventId());
+            assertNotEquals(first.eventId(), second.eventId());
+        } finally {
+            MDC.clear();
+        }
     }
 }

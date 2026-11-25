@@ -26,8 +26,13 @@ public class AnalyticsServiceImpl implements AnalyticsService {
 
     @Override
     public void recordClick(ClickEventMessage message) {
-        if (clickEventRepository.existsByCorrelationId(message.correlationId())) {
-            log.info("Duplicate click event skipped: {}", message.correlationId());
+        String eventId = message.eventId();
+        if (eventId == null || eventId.isBlank()) {
+            throw new IllegalArgumentException("Event must contain eventId");
+        }
+
+        if (clickEventRepository.existsByEventId(message.eventId())) {
+            log.info("Duplicate click event skipped: {}", message.eventId());
             return;
         }
 
@@ -37,10 +42,11 @@ public class AnalyticsServiceImpl implements AnalyticsService {
                 .clickedAt(message.clickedAt())
                 .userAgent(message.userAgent())
                 .correlationId(message.correlationId())
+                .eventId(eventId)
                 .build());
 
-        log.info("Click received: shortCode={}, correlationId={}",
-                message.shortCode(), message.correlationId());
+        log.info("Click received: shortCode={}, eventId={}",
+                message.shortCode(), message.eventId());
     }
 
     @Override

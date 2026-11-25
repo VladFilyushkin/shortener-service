@@ -30,6 +30,9 @@ public class ClickEvent {
     @Column(name = "user_agent", columnDefinition = "TEXT")
     private String userAgent;
 
-    @Column(name = "correlation_id", nullable = false, unique = true, length = 64)
+    @Column(name = "correlation_id", nullable = false, length = 64)
     private String correlationId;
+
+    @Column(name = "event_id", nullable = false, unique = true, length = 64)
+    private String eventId;
 }

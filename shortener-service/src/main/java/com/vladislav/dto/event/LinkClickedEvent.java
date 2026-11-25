@@ -6,5 +6,6 @@ public record LinkClickedEvent(String shortCode,
                                String originalUrl,
                                Instant clickedAt,
                                String userAgent,
-                               String correlationId) {
+                               String correlationId,
+                               String eventId) {
 }

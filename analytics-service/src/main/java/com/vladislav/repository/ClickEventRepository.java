@@ -9,7 +9,9 @@ public interface ClickEventRepository extends JpaRepository<ClickEvent, Long> {
 
     long countByShortCode(String shortCode);
 
-    boolean existsByCorrelationId(String correlationId);
+    boolean existsByEventId(String eventId);
 
     Optional<ClickEvent> findFirstByShortCodeOrderByClickedAtDesc(String shortCode);
+
+
 }

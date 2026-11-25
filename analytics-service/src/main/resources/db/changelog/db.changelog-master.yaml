@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/v1/001-create-click-events-table.yaml
   - include:
       file: db/changelog/v1/002-create-failed-click-events-table.yaml
+  - include:
+      file: db/changelog/v1/003-add-event-id-to-click-event.yaml
