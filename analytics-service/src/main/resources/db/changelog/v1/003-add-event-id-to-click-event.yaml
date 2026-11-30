@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-add-event-id
+      author: vladfilyushkin
+      changes:
+        - addColumn:
+            tableName: click_events
+            columns:
+              - column:
+                  name: event_id
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+
+        - addUniqueConstraint:
+            tableName: click_events
+            columnNames: event_id
+            constraintName: uk_click_events_event_id
+
+        - dropUniqueConstraint:
+            tableName: click_events
+            constraintName: click_events_correlation_id_key
