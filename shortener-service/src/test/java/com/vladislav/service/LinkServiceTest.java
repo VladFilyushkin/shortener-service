@@ -6,6 +6,7 @@ import com.vladislav.dto.event.LinkClickedEvent;
 import com.vladislav.exception.LinkExpiredException;
 import com.vladislav.exception.LinkNotFoundException;
 import com.vladislav.mapper.LinkMapper;
+import com.vladislav.metric.LinkMetrics;
 import com.vladislav.producer.LinkClickProducer;
 import com.vladislav.repository.LinkRepository;
 import com.vladislav.service.impl.LinkServiceImpl;
@@ -56,6 +57,9 @@ class LinkServiceTest {
 
     @Mock
     private AnalyticsClient analyticsClient;
+
+    @Mock
+    private LinkMetrics linkMetrics;
 
     @InjectMocks
     private LinkServiceImpl linkService;

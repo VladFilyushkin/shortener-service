@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+
+scrape_configs:
+  - job_name: shortener-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - app:8080
+
+  - job_name: analytics-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - analytics-service:8082

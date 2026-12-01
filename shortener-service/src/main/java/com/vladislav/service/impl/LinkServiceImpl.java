@@ -10,6 +10,7 @@ import com.vladislav.dto.event.LinkClickedEvent;
 import com.vladislav.exception.LinkExpiredException;
 import com.vladislav.exception.LinkNotFoundException;
 import com.vladislav.mapper.LinkMapper;
+import com.vladislav.metric.LinkMetrics;
 import com.vladislav.producer.LinkClickProducer;
 import com.vladislav.repository.LinkRepository;
 import com.vladislav.service.LinkLookupService;
@@ -35,6 +36,7 @@ public class LinkServiceImpl implements LinkService {
     private final LinkLookupService linkLookupService;
     private final LinkClickProducer linkClickProducer;
     private final AnalyticsClient analyticsClient;
+    private final LinkMetrics linkMetrics;
     @Value("${app.url}")
     private String baseUrl;
 
@@ -48,6 +50,9 @@ public class LinkServiceImpl implements LinkService {
         Link link = linkMapper.createEntity(request, shortCode);
 
         Link savedLink = linkRepository.save(link);
+
+        linkMetrics.incrementCreated();
+
         return LinkResponse.builder()
                 .shortCode(savedLink.getShortCode())
                 .shortUrl(baseUrl + "/" + savedLink.getShortCode())
@@ -71,6 +76,8 @@ public class LinkServiceImpl implements LinkService {
                 MDC.get("correlationId"),
                 UUID.randomUUID().toString()
         ));
+
+        linkMetrics.incrementClicks();
 
         return link.getOriginalUrl();
     }
