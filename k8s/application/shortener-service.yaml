@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shortener-service
+  namespace: url-shortener
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: shortener-service
+
+  template:
+    metadata:
+      labels:
+        app: shortener-service
+    spec:
+      enableServiceLinks: false
+
+      containers:
+        - name: shortener-service
+          image: shortener-service:lvl7
+          imagePullPolicy: Never
+
+          ports:
+            - name: http
+              containerPort: 8080
+
+          envFrom:
+            - configMapRef:
+                name: shortener-config
+            - secretRef:
+                name: database-credentials
+
+          env:
+            - name: MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED
+              value: "true"
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:MaxRAMPercentage=60.0"
+
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              memory: 768Mi
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shortener-service
+  namespace: url-shortener
+spec:
+  type: NodePort
+  selector:
+    app: shortener-service
+  ports:
+    - port: 8080
+      targetPort: http
+      nodePort: 30081

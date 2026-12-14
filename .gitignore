@@ -37,4 +37,4 @@ build/
 .env
 .env.local
 .env.*.local
-
+/k8s/config/secret.yaml
