@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/v1/001-create-links-table.yaml
   - include:
       file: db/changelog/v1/002-drop-clicks-from-links-table.yaml
+  - include:
+      file: db/changelog/v1/003-create-outbox-events-table.yaml

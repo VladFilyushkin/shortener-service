@@ -6,9 +6,10 @@ import com.vladislav.dto.event.LinkClickedEvent;
 import com.vladislav.exception.LinkExpiredException;
 import com.vladislav.exception.LinkNotFoundException;
 import com.vladislav.mapper.LinkMapper;
+import com.vladislav.mapper.OutboxMapper;
 import com.vladislav.metric.LinkMetrics;
-import com.vladislav.producer.LinkClickProducer;
 import com.vladislav.repository.LinkRepository;
+import com.vladislav.repository.OutboxEventRepository;
 import com.vladislav.service.impl.LinkServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.MDC;
 import org.springframework.test.util.ReflectionTestUtils;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -53,7 +55,13 @@ class LinkServiceTest {
     private LinkLookupService linkLookupService;
 
     @Mock
-    private LinkClickProducer linkClickProducer;
+    private OutboxMapper outboxMapper;
+
+    @Mock
+    private OutboxEventRepository outboxEventRepository;
+
+    @Mock
+    private ObjectMapper objectMapper;
 
     @Mock
     private AnalyticsClient analyticsClient;
@@ -130,7 +138,7 @@ class LinkServiceTest {
             linkService.redirect(SHORT_CODE, USER_AGENT);
 
             var captor = ArgumentCaptor.forClass(LinkClickedEvent.class);
-            verify(linkClickProducer).send(captor.capture());
+            verify(outboxMapper).toOutboxEvent(captor.capture(), any());
 
             var event = captor.getValue();
 
@@ -152,7 +160,7 @@ class LinkServiceTest {
         when(linkLookupService.find(SHORT_CODE)).thenThrow(new LinkNotFoundException("not found"));
 
         assertThrows(LinkNotFoundException.class, () -> linkService.redirect(SHORT_CODE, USER_AGENT));
-        verifyNoInteractions(linkClickProducer);
+        verifyNoInteractions(outboxEventRepository);
     }
 
     @Test
@@ -162,7 +170,7 @@ class LinkServiceTest {
         when(linkLookupService.find(SHORT_CODE)).thenReturn(info);
 
         assertThrows(LinkExpiredException.class, () -> linkService.redirect(SHORT_CODE, USER_AGENT));
-        verifyNoInteractions(linkClickProducer);
+        verifyNoInteractions(outboxEventRepository);
     }
 
     @Test
@@ -232,7 +240,7 @@ class LinkServiceTest {
             linkService.redirect(SHORT_CODE, USER_AGENT);
 
             var captor = ArgumentCaptor.forClass(LinkClickedEvent.class);
-            verify(linkClickProducer, times(2)).send(captor.capture());
+            verify(outboxMapper, times(2)).toOutboxEvent(captor.capture(), any());
 
             var events = captor.getAllValues();
             var first = events.get(0);
