@@ -5,8 +5,7 @@ import com.vladislav.dto.response.LinkInfoResponse;
 import com.vladislav.entity.Link;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.io.IOException;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public class TestData {
 
@@ -16,19 +15,19 @@ public class TestData {
     private static final String CREATE_INVALID_LINK_RQ_BODY = "bodyRq/create-invalid-link.json";
     private static final String CREATE_EXPIRED_LINK_RQ_BODY = "bodyRq/create-expired-link.json";
 
-    public static <T> T deserialize(String path, Class<T> clazz) throws IOException {
+    public static <T> T deserialize(String path, Class<T> clazz) {
         return OBJECT_MAPPER.readValue(TestData.class.getClassLoader().getResourceAsStream(path), clazz);
     }
 
-    public static CreateLinkRequest getCreateLinkRqBody() throws IOException {
+    public static CreateLinkRequest getCreateLinkRqBody() {
         return deserialize(CREATE_LINK_RQ_BODY, CreateLinkRequest.class);
     }
 
-    public static CreateLinkRequest getInvalidLinkRqBody() throws IOException {
+    public static CreateLinkRequest getInvalidLinkRqBody() {
         return deserialize(CREATE_INVALID_LINK_RQ_BODY, CreateLinkRequest.class);
     }
 
-    public static CreateLinkRequest getExpiredLinkRqBody() throws IOException {
+    public static CreateLinkRequest getExpiredLinkRqBody() {
         return deserialize(CREATE_EXPIRED_LINK_RQ_BODY, CreateLinkRequest.class);
     }
 
@@ -50,7 +49,7 @@ public class TestData {
                 .build();
     }
 
-    public static LinkInfoResponse getLinkInfoResponseWithExpirationForUnit(LocalDateTime expiresAt) {
+    public static LinkInfoResponse getLinkInfoResponseWithExpirationForUnit(Instant expiresAt) {
         return LinkInfoResponse.builder()
                 .shortCode("abc12345")
                 .originalUrl("https://example.com/page")

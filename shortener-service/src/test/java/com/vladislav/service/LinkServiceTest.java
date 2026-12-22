@@ -23,7 +23,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -120,7 +119,7 @@ class LinkServiceTest {
 
     @Test
     void shouldRedirectWhenExpirationIsInFuture() {
-        var info = getLinkInfoResponseWithExpirationForUnit(LocalDateTime.now().plusDays(1));
+        var info = getLinkInfoResponseWithExpirationForUnit(Instant.now().plusSeconds(86_400));
 
         when(linkLookupService.find(SHORT_CODE)).thenReturn(info);
 
@@ -165,7 +164,7 @@ class LinkServiceTest {
 
     @Test
     void shouldThrowExceptionWhenLinkIsExpired() {
-        var info = getLinkInfoResponseWithExpirationForUnit(LocalDateTime.now().minusDays(1));
+        var info = getLinkInfoResponseWithExpirationForUnit(Instant.now().minusSeconds(86_400));
 
         when(linkLookupService.find(SHORT_CODE)).thenReturn(info);
 

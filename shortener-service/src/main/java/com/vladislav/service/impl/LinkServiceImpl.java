@@ -26,7 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Slf4j
@@ -68,7 +67,9 @@ public class LinkServiceImpl implements LinkService {
     @Transactional
     public String redirect(String shortCode, String userAgent) {
         LinkInfoResponse link = linkLookupService.find(shortCode);
-        if (link.getExpiresAt() != null && link.getExpiresAt().isBefore(LocalDateTime.now())) {
+        Instant now = Instant.now();
+        if (link.getExpiresAt() != null
+                && !link.getExpiresAt().isAfter(now)) {
             throw new LinkExpiredException("Link is already expired");
         }
 
@@ -77,7 +78,7 @@ public class LinkServiceImpl implements LinkService {
         LinkClickedEvent event = new LinkClickedEvent(
                 shortCode,
                 link.getOriginalUrl(),
-                Instant.now(),
+                now,
                 userAgent,
                 MDC.get("correlationId"),
                 UUID.randomUUID().toString()

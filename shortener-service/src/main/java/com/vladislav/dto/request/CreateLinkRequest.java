@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.URL;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Data
 @AllArgsConstructor
@@ -17,5 +17,5 @@ public class CreateLinkRequest {
     @URL
     private String originalUrl;
 
-    private LocalDateTime expiresAt;
+    private Instant expiresAt;
 }

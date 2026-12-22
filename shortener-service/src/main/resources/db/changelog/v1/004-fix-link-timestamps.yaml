@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-fix-link-timestamps
+      author: vladislav
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE links
+                ALTER COLUMN created_at
+                TYPE TIMESTAMP WITH TIME ZONE
+                USING created_at AT TIME ZONE 'UTC';
+
+        - sql:
+            sql: |
+              ALTER TABLE links
+                ALTER COLUMN expires_at
+                TYPE TIMESTAMP WITH TIME ZONE
+                USING expires_at AT TIME ZONE 'Europe/Minsk';

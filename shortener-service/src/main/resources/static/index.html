@@ -127,7 +127,7 @@
         showError('');
         const body = { originalUrl: urlInput.value };
         if (expiresInput.value) {
-            body.expiresAt = expiresInput.value;
+            body.expiresAt = new Date(expiresInput.value).toISOString();
         }
 
         const response = await fetch(API + '/api/links', {

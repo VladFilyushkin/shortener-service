@@ -33,7 +33,7 @@ public class OutboxRelay {
             try {
                 kafkaTemplate.send(LINK_CLICK_TOPIC, event.getAggregateId(),
                         event.getPayload())
-                        .get(10, TimeUnit.MILLISECONDS);
+                        .get(30, TimeUnit.SECONDS);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return;
